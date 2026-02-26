@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengajuan Cuti RSDS</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+
+<style>
+body{background:linear-gradient(180deg,#e0f2fe,#f8fafc)}
+.card{background:#fff;border-radius:28px;box-shadow:0 30px 60px rgba(15,23,42,.12)}
+.input{width:100%;padding:14px 16px;border-radius:16px;border:1px solid #cbd5e1;font-size:15px}
+.input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 4px rgba(14,165,233,.25)}
+.ac{position:absolute;z-index:50;background:#fff;border-radius:18px;border:1px solid #e2e8f0;max-height:260px;overflow:auto;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.15)}
+.ac-item{padding:14px 18px;display:flex;justify-content:space-between;cursor:pointer}
+.ac-item:hover{background:#e0f2fe}
+.req-card{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border:1px solid #bae6fd;border-radius:18px;padding:16px}
+canvas{touch-action:none}
+.divider{height:1px;background:linear-gradient(to right,transparent,#cbd5e1,transparent);margin:24px 0}
+</style>
+</head>
+
+<body class="min-h-screen flex justify-center p-6">
+<main class="card w-full max-w-2xl p-8">
+
+<header class="mb-8">
+<h1 class="text-3xl font-bold text-sky-700">Pengajuan Cuti</h1>
+<p class="text-sm text-slate-500">RSUD dr. Soedarso</p>
+</header>
+
+<section class="space-y-4">
+
+<div>
+<label class="font-semibold text-sm">Nama Pegawai</label>
+<div class="relative">
+<input id="nama" class="input" placeholder="Ketik minimal 2 huruf" autocomplete="off">
+<div id="acBox" class="ac hidden"></div>
+</div>
+</div>
+
+<div>
+<label class="font-semibold text-sm">NIP</label>
+<input id="nip" class="input bg-slate-100" readonly>
+</div>
+
+<div>
+<label class="font-semibold text-sm">Jabatan</label>
+<input id="jabatan" class="input bg-slate-100" readonly>
+</div>
+
+<div>
+<label class="font-semibold text-sm">No HP</label>
+<input id="hp" class="input">
+</div>
+
+<div>
+<label class="font-semibold text-sm">Jenis Cuti</label>
+<select id="jenis" class="input">
+<option value="">-- Pilih Jenis Cuti --</option>
+<option value="TAHUNAN">Cuti Tahunan</option>
+<option value="SAKIT">Cuti Sakit</option>
+<option value="MELAHIRKAN">Cuti Melahirkan</option>
+<option value="BESAR">Cuti Besar</option>
+<option value="ALASAN_PENTING">Alasan Penting</option>
+<option value="LUAR_NEGARA">Luar Negeri</option>
+</select>
+</div>
+
+<div class="grid grid-cols-2 gap-4">
+<input id="tgl" type="date" class="input">
+<input id="lama" type="number" class="input" placeholder="Lama (hari)">
+</div>
+
+<textarea id="alamat" class="input h-24" placeholder="Alamat selama cuti"></textarea>
+<div id="reqBox" class="hidden req-card"></div>
+<div class="divider"></div>
+
+<div>
+<label class="font-semibold text-sm">Upload 2 File PDF <span class="text-xs text-slate-500">(maks 200 KB / file)</span></label>
+<input id="pdf1" type="file" accept="application/pdf" class="mt-2">
+<input id="pdf2" type="file" accept="application/pdf" class="mt-2">
+</div>
+
+<button onclick="showTTD()" class="mt-6 w-full py-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold transition">
+Lanjut ke Tanda Tangan
+</button>
+
+</section>
+
+<section id="ttdSection" class="hidden mt-8">
+<h2 class="font-bold text-lg mb-2">Tanda Tangan Digital</h2>
+<div class="border-2 border-dashed border-sky-300 rounded-2xl p-3 bg-sky-50">
+<canvas id="pad" class="w-full h-48 bg-white rounded-xl"></canvas>
+</div>
+<div class="flex justify-between mt-3">
+<button onclick="clearPad()" class="text-red-500 font-semibold">Hapus</button>
+<button onclick="submitForm()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+Kirim Pengajuan
+</button>
+</div>
+</section>
+
+<div id="loading" class="hidden fixed inset-0 bg-white/80 backdrop-blur flex items-center justify-center z-50">
+<div class="text-center">
+<div class="animate-spin rounded-full h-16 w-16 border-4 border-sky-500 border-t-transparent mx-auto"></div>
+<p class="mt-4 font-semibold text-sky-700">Mengirim pengajuan...</p>
+</div>
+</div>
+
+<script>
+const GAS_URL='PASTE_URL_WEB_APP_KAMU';
+
+const requirements={
+TAHUNAN:['Berkas cuti terakhir','Formulir permohonan cuti'],
+SAKIT:['Surat keterangan dokter','Formulir permohonan cuti'],
+MELAHIRKAN:['Surat keterangan dokter','Formulir permohonan cuti'],
+BESAR:['Formulir cuti TTD Kabid/Kabag'],
+ALASAN_PENTING:['Bukti alasan penting','Formulir permohonan cuti'],
+LUAR_NEGARA:['Surat permohonan TTD PPK','Formulir permohonan cuti']
+};
+
+const nama=document.getElementById('nama');
+const nip=document.getElementById('nip');
+const jabatan=document.getElementById('jabatan');
+const acBox=document.getElementById('acBox');
+const jenis=document.getElementById('jenis');
+const reqBox=document.getElementById('reqBox');
+
+jenis.addEventListener('change',()=>{
+const r=requirements[jenis.value];
+if(!r){reqBox.classList.add('hidden');return}
+reqBox.innerHTML='<b>Syarat Dokumen:</b><br>'+r.map(x=>'• '+x).join('<br>');
+reqBox.classList.remove('hidden');
+});
+
+nama.addEventListener('input',async()=>{
+const q=nama.value.trim();
+if(q.length<2){acBox.classList.add('hidden');return}
+const res=await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'searchPegawai',keyword:q})});
+const data=await res.json();
+acBox.innerHTML='';
+data.slice(0,7).forEach(r=>{
+const d=document.createElement('div');
+d.className='ac-item';
+d.innerHTML=`<span>${r.nama}</span><span>${r.nip}</span>`;
+d.onclick=()=>{
+nama.value=r.nama;
+nip.value=r.nip;
+jabatan.value=r.jabatan;
+acBox.classList.add('hidden');
+};
+acBox.appendChild(d);
+});
+acBox.classList.remove('hidden');
+});
+
+let pad;
+function showTTD(){
+document.getElementById('ttdSection').classList.remove('hidden');
+if(!pad) pad=new SignaturePad(document.getElementById('pad'),{backgroundColor:'#fff'});
+}
+function clearPad(){pad.clear()}
+
+function toBase64(f){
+return new Promise(r=>{
+const fr=new FileReader();
+fr.onload=()=>r(fr.result.split(',')[1]);
+fr.readAsDataURL(f);
+});
+}
+
+async function submitForm(){
+document.getElementById('loading').classList.remove('hidden');
+const uid=crypto.randomUUID();
+const payload={
+uid,
+nama:nama.value,
+nip:nip.value,
+jabatan:jabatan.value,
+no_hp:hp.value,
+jenis_cuti:jenis.value,
+tgl_mulai:tgl.value,
+lama_cuti:lama.value,
+alamat:alamat.value,
+pdf1:await toBase64(pdf1.files[0]),
+pdf2:await toBase64(pdf2.files[0]),
+signature:await toBase64(await (await fetch(pad.toDataURL())).blob())
+};
+await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'submit',payload})});
+alert('Pengajuan berhasil dikirim');
+location.reload();
+}
+</script>
+
+</body>
+</html>

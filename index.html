@@ -23,6 +23,7 @@ canvas{touch-action:none}
 </head>
 
 <body class="min-h-screen flex justify-center p-6">
+
 <main class="card w-full max-w-2xl p-8">
 
 <header class="mb-8">
@@ -32,59 +33,73 @@ canvas{touch-action:none}
 
 <section class="space-y-4">
 
+<!-- NAMA -->
 <div>
-<label class="font-semibold text-sm">Nama Pegawai</label>
-<div class="relative">
-<input id="nama" class="input" placeholder="Ketik minimal 2 huruf" autocomplete="off">
-<div id="acBox" class="ac hidden"></div>
-</div>
+  <label class="font-semibold text-sm">Nama Pegawai</label>
+  <div class="relative">
+    <input id="nama" class="input" placeholder="Ketik minimal 2 huruf" autocomplete="off">
+    <div id="acBox" class="ac hidden"></div>
+  </div>
 </div>
 
+<!-- NIP -->
 <div>
-<label class="font-semibold text-sm">NIP</label>
-<input id="nip" class="input bg-slate-100" readonly>
+  <label class="font-semibold text-sm">NIP</label>
+  <input id="nip" class="input bg-slate-100" readonly>
 </div>
 
+<!-- JABATAN -->
 <div>
-<label class="font-semibold text-sm">Jabatan</label>
-<input id="jabatan" class="input bg-slate-100" readonly>
+  <label class="font-semibold text-sm">Jabatan</label>
+  <input id="jabatan" class="input bg-slate-100" readonly>
 </div>
 
+<!-- NO HP -->
 <div>
-<label class="font-semibold text-sm">No HP</label>
-<input id="hp" class="input">
+  <label class="font-semibold text-sm">No HP</label>
+  <input id="hp" class="input">
 </div>
 
+<!-- JENIS CUTI -->
 <div>
-<label class="font-semibold text-sm">Jenis Cuti</label>
-<select id="jenis" class="input">
-<option value="">-- Pilih Jenis Cuti --</option>
-<option value="TAHUNAN">Cuti Tahunan</option>
-<option value="SAKIT">Cuti Sakit</option>
-<option value="MELAHIRKAN">Cuti Melahirkan</option>
-<option value="BESAR">Cuti Besar</option>
-<option value="ALASAN_PENTING">Alasan Penting</option>
-<option value="LUAR_NEGARA">Luar Negeri</option>
-</select>
+  <label class="font-semibold text-sm">Jenis Cuti</label>
+  <select id="jenis" class="input">
+    <option value="">-- Pilih Jenis Cuti --</option>
+    <option value="TAHUNAN">Cuti Tahunan</option>
+    <option value="SAKIT">Cuti Sakit</option>
+    <option value="MELAHIRKAN">Cuti Melahirkan</option>
+    <option value="BESAR">Cuti Besar</option>
+    <option value="ALASAN_PENTING">Alasan Penting</option>
+    <option value="LUAR_NEGARA">Luar Negeri</option>
+  </select>
 </div>
 
-<div class="grid grid-cols-2 gap-4">
-<input id="tgl" type="date" class="input">
-<input id="lama" type="number" class="input" placeholder="Lama (hari)">
-</div>
-
-<textarea id="alamat" class="input h-24" placeholder="Alamat selama cuti"></textarea>
 <div id="reqBox" class="hidden req-card"></div>
+
+<!-- TANGGAL & LAMA -->
+<div class="grid grid-cols-2 gap-4">
+  <input id="tgl" type="date" class="input">
+  <input id="lama" type="number" class="input" placeholder="Lama (hari)">
+</div>
+
+<!-- ALAMAT -->
+<textarea id="alamat" class="input h-24" placeholder="Alamat selama cuti"></textarea>
+
 <div class="divider"></div>
 
+<!-- UPLOAD -->
 <div>
-<label class="font-semibold text-sm">Upload 2 File PDF <span class="text-xs text-slate-500">(maks 200 KB / file)</span></label>
-<input id="pdf1" type="file" accept="application/pdf" class="mt-2">
-<input id="pdf2" type="file" accept="application/pdf" class="mt-2">
+  <label class="font-semibold text-sm">
+    Upload 2 File PDF
+    <span class="text-xs text-slate-500">(maks 200 KB / file)</span>
+  </label>
+  <input id="pdf1" type="file" accept="application/pdf" class="mt-2">
+  <input id="pdf2" type="file" accept="application/pdf" class="mt-2">
 </div>
 
-<button onclick="showTTD()" class="mt-6 w-full py-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold transition">
-Lanjut ke Tanda Tangan
+<button onclick="showTTD()"
+  class="mt-6 w-full py-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold transition">
+  Lanjut ke Tanda Tangan
 </button>
 
 </section>
@@ -92,26 +107,44 @@ Lanjut ke Tanda Tangan
 <section id="ttdSection" class="hidden mt-8">
 <h2 class="font-bold text-lg mb-2">Tanda Tangan Digital</h2>
 <div class="border-2 border-dashed border-sky-300 rounded-2xl p-3 bg-sky-50">
-<canvas id="pad" class="w-full h-48 bg-white rounded-xl"></canvas>
+  <canvas id="pad" class="w-full h-48 bg-white rounded-xl"></canvas>
 </div>
+
 <div class="flex justify-between mt-3">
-<button onclick="clearPad()" class="text-red-500 font-semibold">Hapus</button>
-<button onclick="submitForm()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-Kirim Pengajuan
-</button>
+  <button onclick="clearPad()" class="text-red-500 font-semibold">Hapus</button>
+  <button onclick="submitForm()"
+    class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+    Kirim Pengajuan
+  </button>
 </div>
 </section>
 
-<div id="loading" class="hidden fixed inset-0 bg-white/80 backdrop-blur flex items-center justify-center z-50">
-<div class="text-center">
-<div class="animate-spin rounded-full h-16 w-16 border-4 border-sky-500 border-t-transparent mx-auto"></div>
-<p class="mt-4 font-semibold text-sky-700">Mengirim pengajuan...</p>
+</main>
+
+<!-- MODAL SUKSES -->
+<div id="successModal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+  <div class="bg-white rounded-3xl p-8 w-[90%] max-w-sm text-center shadow-2xl">
+    <h2 class="text-xl font-bold text-slate-800">Pengajuan Berhasil</h2>
+    <p class="text-slate-600 mt-2 text-sm">
+      Terima kasih 🙏<br>Pengajuan cuti Anda <b>segera kami proses</b>.
+    </p>
+    <button onclick="closeSuccess()"
+      class="mt-6 w-full py-3 rounded-xl bg-sky-600 text-white font-bold">
+      Tutup
+    </button>
+  </div>
 </div>
+
+<!-- ================= LOADING (ASLI) ================= -->
+<div id="loading" class="hidden fixed inset-0 bg-white/80 backdrop-blur flex items-center justify-center z-50">
+  <div class="text-center">
+    <div class="animate-spin rounded-full h-16 w-16 border-4 border-sky-500 border-t-transparent mx-auto"></div>
+    <p class="mt-4 font-semibold text-sky-700">Mengirim pengajuan...</p>
+  </div>
 </div>
 
 <script>
 const GAS_URL='https://script.google.com/macros/s/AKfycbyU8LtylneO9KDuy_80ya5mpnm6e9f1r6KLr2zEj4FQmtQh_bo0TcfJ96kHnzSQ6FsIVA/exec';
-
 const requirements={
 TAHUNAN:['Berkas cuti terakhir','Formulir permohonan cuti'],
 SAKIT:['Surat keterangan dokter','Formulir permohonan cuti'],
@@ -189,8 +222,16 @@ pdf2:await toBase64(pdf2.files[0]),
 signature:await toBase64(await (await fetch(pad.toDataURL())).blob())
 };
 await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'submit',payload})});
-alert('Pengajuan berhasil dikirim');
-location.reload();
+document.getElementById('loading').classList.add('hidden');
+showSuccess();
+}
+  function showSuccess(){
+  document.getElementById('successModal').classList.remove('hidden');
+}
+
+function closeSuccess(){
+  document.getElementById('successModal').classList.add('hidden');
+  location.reload();
 }
 </script>
 
